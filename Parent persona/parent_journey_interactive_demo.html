@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>After-School Schedule Manager - Parent User Journey</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            min-height: 100vh;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            height: 100vh;
+            max-width: 100%;
+            background: #fff;
+            border-radius: 0;
+            box-shadow: none;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 481px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                max-width: 480px;
+                height: auto;
+                max-height: 90vh;
+                border-radius: 20px;
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            }
+        }
+
+        @media (min-width: 769px) {
+            body {
+                padding: 20px;
+            }
+
+            .container {
+                max-width: 500px;
+                max-height: 800px;
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+            font-size: clamp(16px, 5vw, 20px);
+            font-weight: 600;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .back-btn {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: clamp(12px, 3vw, 14px);
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 12px 15px;
+            }
+
+            .back-btn {
+                left: 12px;
+            }
+        }
+
+        .screen {
+            display: none;
+            flex: 1;
+            padding: clamp(15px, 5vw, 30px);
+            overflow-y: auto;
+            animation: fadeIn 0.3s ease-in;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .screen {
+                padding: clamp(12px, 4vw, 20px);
+            }
+        }
+
+        /* Task Card */
+        .task-card {
+            background: linear-gradient(135deg, #fff8f8 0%, #fff0f0 100%);
+            border-left: 5px solid #ff6b6b;
+            padding: clamp(12px, 3vw, 15px);
+            margin-bottom: clamp(10px, 2vw, 15px);
+            border-radius: 8px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .task-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.15);
+        }
+
+        .task-card.student-managed {
+            border-left-color: #667eea;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e8ecff 100%);
+        }
+
+        .task-time {
+            font-size: clamp(14px, 3vw, 16px);
+            font-weight: 600;
+            color: #ff6b6b;
+            margin-bottom: 5px;
+        }
+
+        .task-card.student-managed .task-time {
+            color: #667eea;
+        }
+
+        .task-name {
+            font-size: clamp(16px, 4vw, 18px);
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .task-details {
+            font-size: clamp(12px, 2.5vw, 14px);
+            color: #666;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .task-badge {
+            display: inline-block;
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: clamp(11px, 2vw, 12px);
+            font-weight: 600;
+        }
+
+        .task-card.student-managed .task-badge {
+            background: rgba(102, 126, 234, 0.2);
+            color: #667eea;
+        }
+
+        .overview-section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: clamp(14px, 3vw, 16px);
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .counter-badge {
+            display: inline-block;
+            background: #ff6b6b;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .primary-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            border: none;
+            padding: clamp(12px, 3vw, 15px);
+            border-radius: 10px;
+            font-size: clamp(14px, 3vw, 16px);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: auto;
+            min-height: 44px;
+            touch-action: manipulation;
+            width: 100%;
+        }
+
+        .primary-btn:hover:not(:active) {
+            background: linear-gradient(135deg, #ee5a6f 0%, #dd3d54 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(255, 107, 107, 0.3);
+        }
+
+        .primary-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Notification */
+        .notification {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            padding: clamp(15px, 5vw, 20px);
+            border-radius: 12px;
+            text-align: center;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .notification-icon {
+            font-size: clamp(36px, 10vw, 50px);
+            margin-bottom: 15px;
+        }
+
+        .notification-title {
+            font-size: clamp(14px, 3.5vw, 16px);
+            font-weight: 600;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .notification-body {
+            font-size: clamp(13px, 3vw, 14px);
+            opacity: 0.95;
+            line-height: 1.4;
+        }
+
+        /* Detail Rows */
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: clamp(12px, 3vw, 15px) 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: clamp(13px, 2.5vw, 14px);
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .detail-value {
+            color: #333;
+            font-weight: 500;
+            text-align: right;
+        }
+
+        /* Checklist */
+        .checklist {
+            margin-top: 20px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            padding: clamp(10px, 2.5vw, 12px);
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+            min-height: 44px;
+        }
+
+        .checklist-item input[type="checkbox"]:checked + label {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .checklist-item label {
+            flex: 1;
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: clamp(13px, 2.5vw, 14px);
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #ff6b6b;
+            min-width: 20px;
+        }
+
+        /* Status Indicators */
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-pending {
+            background: #ffc107;
+        }
+
+        .status-in-progress {
+            background: #17a2b8;
+        }
+
+        .status-completed {
+            background: #28a745;
+        }
+
+        /* Success State */
+        .success-icon {
+            font-size: clamp(50px, 15vw, 70px);
+            text-align: center;
+            margin-bottom: 20px;
+            animation: bounce 0.6s ease-out;
+        }
+
+        @keyframes bounce {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .success-title {
+            font-size: clamp(20px, 5vw, 26px);
+            font-weight: 600;
+            color: #333;
+            text-align: center;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        .success-message {
+            font-size: clamp(14px, 3vw, 16px);
+            color: #666;
+            text-align: center;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        /* Form Fields */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: clamp(13px, 2.5vw, 14px);
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        input[type="text"],
+        input[type="time"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: clamp(10px, 2.5vw, 12px);
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: clamp(13px, 2.5vw, 14px);
+            font-family: inherit;
+            transition: border-color 0.3s;
+            -webkit-appearance: none;
+            appearance: none;
+            min-height: 44px;
+        }
+
+        input[type="text"]:focus,
+        input[type="time"]:focus,
+        input[type="date"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+        }
+
+        /* Button Group */
+        .btn-group {
+            display: flex;
+            gap: clamp(8px, 2vw, 10px);
+            margin-top: auto;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: clamp(11px, 3vw, 13px) clamp(15px, 4vw, 20px);
+            border: none;
+            border-radius: 8px;
+            font-size: clamp(13px, 2.5vw, 14px);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            flex: 1;
+        }
+
+        .btn-secondary:hover:not(:active) {
+            background: #e0e0e0;
+        }
+
+        .heading {
+            font-size: clamp(20px, 5vw, 24px);
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #fff8f8 0%, #fff0f0 100%);
+            border-left: 4px solid #ff6b6b;
+            padding: clamp(15px, 3vw, 20px);
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .info-label {
+            font-size: clamp(11px, 2vw, 12px);
+            color: #999;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .info-content {
+            font-size: clamp(14px, 3.5vw, 16px);
+            font-weight: 600;
+            color: #ff6b6b;
+            line-height: 1.3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header" id="header">
+            Parent Dashboard
+            <button class="back-btn" onclick="goBack()" style="display:none;" id="backBtn">← Back</button>
+        </div>
+
+        <!-- Screen 1: Parent Home / Dashboard -->
+        <div class="screen active" id="screen1">
+            <h2 class="heading">Today (Tuesday)</h2>
+            
+            <!-- Today's Schedule Section -->
+            <div class="overview-section">
+                <div class="section-title">Today's Full Schedule</div>
+                
+                <div class="task-card student-managed" onclick="viewDetails('Math Tuition', '4:30 PM', 'Center A', 'student')">
+                    <div class="task-time">📚 4:30 PM</div>
+                    <div class="task-name">Math Tuition</div>
+                    <div class="task-details">
+                        <span class="task-badge">👤 Student-Managed</span>
+                    </div>
+                </div>
+
+                <div class="task-card" onclick="viewDetails('Football Practice', '6:00 PM', 'School Ground', 'parent')">
+                    <div class="task-time">⚽ 6:00 PM</div>
+                    <div class="task-name">Football Practice</div>
+                    <div class="task-details">
+                        <span class="task-badge">🚗 Driving Required</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Parent-Dependent Tasks -->
+            <div class="overview-section">
+                <div class="section-title">
+                    Your Parent Tasks
+                    <span class="counter-badge">1</span>
+                </div>
+
+                <div class="task-card" onclick="goToScreen('screen2')">
+                    <div class="task-time">🚗 5:30 PM</div>
+                    <div class="task-name">Drive to Football</div>
+                    <div class="task-details">
+                        <span class="task-badge">Today</span>
+                    </div>
+                </div>
+            </div>
+
+            <button class="primary-btn" onclick="goToScreen('screen2')">View All Parent Tasks</button>
+        </div>
+
+        <!-- Screen 2: Parent Responsibilities View -->
+        <div class="screen" id="screen2">
+            <h2 class="heading">Your Parent Tasks</h2>
+            <p style="color: #666; margin-bottom: 20px; font-size: clamp(13px, 2.5vw, 14px);">Tasks that need your attention</p>
+
+            <div class="task-card" onclick="viewDetails('Football Practice - Driving', '6:00 PM', 'School Ground', 'task')">
+                <div class="task-time">🚗 Today, 5:30 PM</div>
+                <div class="task-name">Drive to Football Practice</div>
+                <div class="task-details">
+                    <span class="task-badge">Start Driving</span>
+                    <span class="task-badge" style="background: rgba(102, 126, 234, 0.2); color: #667eea;">⏱️ 30 min prep</span>
+                </div>
+            </div>
+
+            <div class="task-card">
+                <div class="task-time">📦 By Wednesday</div>
+                <div class="task-name">Order Sports Socks</div>
+                <div class="task-details">
+                    <span class="task-badge">Preparation</span>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <div class="info-label">💡 Pro Tip</div>
+                <div class="info-content">Start checking your phone 30 minutes before pickup to avoid traffic surprises</div>
+            </div>
+
+            <button class="primary-btn" onclick="goToScreen('screen3')">I'm Ready! Let's Go</button>
+        </div>
+
+        <!-- Screen 3: Advance Reminder Notification -->
+        <div class="screen" id="screen3">
+            <div class="notification">
+                <div class="notification-icon">🚗</div>
+                <div class="notification-title">Time to Go!</div>
+                <div class="notification-body">Football practice at 6:00 PM<br>You need to start driving in 30 minutes</div>
+            </div>
+
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; margin-top: 30px;">
+                <div style="background: #f8f9fa; padding: clamp(15px, 3vw, 20px); border-radius: 12px; margin-bottom: 15px;">
+                    <h3 style="color: #333; margin-bottom: 10px; font-size: clamp(14px, 3vw, 16px);">Quick Checklist:</h3>
+                    <ul style="margin-left: 20px; color: #666; font-size: clamp(13px, 2.5vw, 14px); line-height: 1.8;">
+                        <li>⛽ Fuel is sufficient?</li>
+                        <li>🛣️ Route checked?</li>
+                        <li>📱 Phone charged?</li>
+                        <li>🎒 Ready backpack for pickup?</li>
+                    </ul>
+                </div>
+                <button class="primary-btn" onclick="goToScreen('screen4')">Start Driving Now</button>
+            </div>
+        </div>
+
+        <!-- Screen 4: Preparation / Planning -->
+        <div class="screen" id="screen4">
+            <h2 class="heading">Task Details</h2>
+
+            <div class="detail-row">
+                <span class="detail-label">⚽ Activity</span>
+                <span class="detail-value">Football Practice</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">⏰ Time</span>
+                <span class="detail-value">6:00 – 7:00 PM</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">📍 Location</span>
+                <span class="detail-value">School Ground</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">🚗 Your Task</span>
+                <span class="detail-value">Driving + Pickup</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">⏱️ Drive Starts</span>
+                <span class="detail-value">5:30 PM</span>
+            </div>
+
+            <div class="checklist">
+                <h3 style="color: #333; font-size: clamp(14px, 3vw, 16px); margin-bottom: 15px;">Pre-Drive Preparation</h3>
+                <div class="checklist-item">
+                    <input type="checkbox" id="prep1" checked>
+                    <label for="prep1">✓ Fuel checked</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="prep2" checked>
+                    <label for="prep2">✓ Route confirmed</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="prep3">
+                    <label for="prep3">✓ Car cleaned for pickup</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="prep4">
+                    <label for="prep4">✓ Called child (waiting spot confirmed)</label>
+                </div>
+            </div>
+
+            <button class="primary-btn" onclick="goToScreen('screen5')">Start Execution ✓</button>
+        </div>
+
+        <!-- Screen 5: Execution Confirmation -->
+        <div class="screen" id="screen5">
+            <h2 class="heading">🚗 In Progress</h2>
+            <p style="color: #666; margin-bottom: 20px; font-size: clamp(13px, 2.5vw, 14px);">Driving to pickup location</p>
+
+            <div class="info-box">
+                <div class="info-label">📍 Current Status</div>
+                <div class="info-content" style="color: #17a2b8;">En Route to School Ground</div>
+            </div>
+
+            <div style="background: linear-gradient(135deg, #e8f5e9 0%, #f1f8f4 100%); border-left: 4px solid #28a745; padding: clamp(15px, 3vw, 20px); border-radius: 8px; margin-top: 15px; margin-bottom: 20px;">
+                <div style="font-size: clamp(12px, 2.5vw, 14px); color: #666; margin-bottom: 8px;">✓ Drop-off completed</div>
+                <div style="font-size: clamp(14px, 3vw, 16px); font-weight: 600; color: #28a745;">5:55 PM</div>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">⏱️ Pickup Time</span>
+                <span class="detail-value">7:00 PM</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">⏳ Time Remaining</span>
+                <span class="detail-value">1 hour 5 minutes</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">📞 Child Contact</span>
+                <span class="detail-value">Waiting at gate</span>
+            </div>
+
+            <div style="background: #fff3e0; border-left: 4px solid #ff9800; padding: clamp(15px, 3vw, 20px); border-radius: 8px; margin-top: 20px;">
+                <div style="font-size: clamp(12px, 2.5vw, 14px); color: #666; margin-bottom: 5px;">💡 Reminder Set</div>
+                <div style="font-size: clamp(14px, 3vw, 16px); font-weight: 600; color: #ff9800;">Pickup in 50 minutes</div>
+            </div>
+
+            <button class="primary-btn" onclick="goToScreen('screen6')" style="margin-top: 30px;">Mark Pickup as Done</button>
+        </div>
+
+        <!-- Screen 6: Completion & Relief -->
+        <div class="screen" id="screen6">
+            <div class="success-icon">✅</div>
+            <h2 class="success-title">Task Completed!</h2>
+            <p class="success-message">Football practice pickup completed successfully</p>
+
+            <div class="info-box">
+                <div class="info-label">📅 Next Parent Task</div>
+                <div class="info-content">Order Sports Socks</div>
+                <div style="font-size: clamp(12px, 2.5vw, 14px); color: #999; margin-top: 5px;">Due: Wednesday</div>
+            </div>
+
+            <div style="background: #e3f2fd; border-left: 4px solid #2196f3; padding: clamp(15px, 3vw, 20px); border-radius: 8px; margin-top: 15px;">
+                <div style="font-size: clamp(12px, 2.5vw, 14px); color: #1976d2; font-weight: 600;">✓ No further action needed today</div>
+            </div>
+
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; margin-top: 30px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 2vw, 10px);">
+                    <button class="btn btn-secondary" onclick="goToScreen('screen1')">Back Home</button>
+                    <button class="primary-btn" style="margin-top: 0;">View Week Schedule</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function goToScreen(screenId) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // Show target screen
+            document.getElementById(screenId).classList.add('active');
+            
+            // Update header and back button
+            const backBtn = document.getElementById('backBtn');
+            if (screenId === 'screen1') {
+                document.getElementById('header').textContent = "Parent Dashboard";
+                backBtn.style.display = 'none';
+            } else {
+                backBtn.style.display = 'block';
+            }
+            
+            // Update header based on screen
+            const headers = {
+                'screen2': 'Your Parent Tasks',
+                'screen3': 'Time to Go!',
+                'screen4': 'Task Details',
+                'screen5': 'Driving in Progress',
+                'screen6': 'Task Completed'
+            };
+            
+            if (headers[screenId]) {
+                document.getElementById('header').textContent = headers[screenId];
+            }
+
+            // Scroll to top
+            document.querySelector('.screen.active').scrollTop = 0;
+        }
+
+        function goBack() {
+            const activeScreen = document.querySelector('.screen.active').id;
+            if (activeScreen === 'screen1') return;
+            
+            const flowMap = {
+                'screen2': 'screen1',
+                'screen3': 'screen2',
+                'screen4': 'screen3',
+                'screen5': 'screen4',
+                'screen6': 'screen5'
+            };
+            
+            goToScreen(flowMap[activeScreen] || 'screen1');
+        }
+
+        function viewDetails(title, time, location, type) {
+            // Navigate to appropriate detail screen
+            if (type === 'student' || type === 'parent') {
+                goToScreen('screen2');
+            } else if (type === 'task') {
+                goToScreen('screen4');
+            }
+        }
+
+        // Initialize - show screen 1
+        window.addEventListener('load', () => {
+            goToScreen('screen1');
+        });
+    </script>
+</body>
+</html>
