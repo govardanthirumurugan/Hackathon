@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>After-School Schedule Manager - Student User Journey</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            height: 100vh;
+            max-width: 100%;
+            background: #fff;
+            border-radius: 0;
+            box-shadow: none;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 481px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                max-width: 480px;
+                height: auto;
+                max-height: 90vh;
+                border-radius: 20px;
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            }
+        }
+
+        @media (min-width: 769px) {
+            body {
+                padding: 20px;
+            }
+
+            .container {
+                max-width: 500px;
+                max-height: 800px;
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+            font-size: clamp(16px, 5vw, 20px);
+            font-weight: 600;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .back-btn {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: clamp(12px, 3vw, 14px);
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 12px 15px;
+            }
+
+            .back-btn {
+                left: 12px;
+            }
+        }
+
+        .screen {
+            display: none;
+            flex: 1;
+            padding: clamp(15px, 5vw, 30px);
+            overflow-y: auto;
+            animation: fadeIn 0.3s ease-in;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (max-width: 480px) {
+            .screen {
+                padding: clamp(12px, 4vw, 20px);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Screen 1: Home/Today View */
+        .activity-card {
+            background: #f8f9fa;
+            border-left: 5px solid #667eea;
+            padding: clamp(12px, 3vw, 15px);
+            margin-bottom: clamp(10px, 2vw, 15px);
+            border-radius: 8px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .activity-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+        }
+
+        .activity-time {
+            font-size: clamp(14px, 3vw, 16px);
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .activity-name {
+            font-size: clamp(16px, 4vw, 18px);
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .activity-details {
+            font-size: clamp(12px, 2.5vw, 14px);
+            color: #666;
+        }
+
+        .add-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: clamp(12px, 3vw, 15px);
+            border-radius: 10px;
+            font-size: clamp(14px, 3vw, 16px);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: auto;
+            min-height: 44px;
+            touch-action: manipulation;
+        }
+
+        .add-btn:hover:not(:active) {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+        }
+
+        .add-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: clamp(13px, 2.5vw, 14px);
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        input[type="text"],
+        input[type="time"],
+        select {
+            width: 100%;
+            padding: clamp(10px, 2.5vw, 12px);
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: clamp(13px, 2.5vw, 14px);
+            font-family: inherit;
+            transition: border-color 0.3s;
+            -webkit-appearance: none;
+            appearance: none;
+            min-height: 44px;
+        }
+
+        input[type="text"]:focus,
+        input[type="time"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        @media (max-width: 480px) {
+            input[type="text"],
+            input[type="time"],
+            select {
+                min-height: 48px;
+                font-size: 16px;
+            }
+        }
+
+        .radio-group,
+        .checkbox-group {
+            display: flex;
+            gap: clamp(10px, 3vw, 20px);
+            flex-wrap: wrap;
+            margin-bottom: 5px;
+        }
+
+        .radio-option,
+        .checkbox-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 44px;
+        }
+
+        input[type="radio"],
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #667eea;
+            min-width: 20px;
+        }
+
+        .radio-option label,
+        .checkbox-option label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: clamp(13px, 2.5vw, 14px);
+            line-height: 1.4;
+        }
+
+        /* Weekly View */
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+            gap: clamp(6px, 2vw, 8px);
+            margin-bottom: 20px;
+        }
+
+        .day-tab {
+            padding: clamp(8px, 2vw, 10px);
+            background: #f0f0f0;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            text-align: center;
+            font-size: clamp(11px, 2.5vw, 12px);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .day-tab.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .day-tab:hover {
+            border-color: #667eea;
+        }
+
+        .day-activities {
+            margin-top: 20px;
+        }
+
+        /* Reminder Notification */
+        .notification {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .notification-icon {
+            font-size: clamp(36px, 10vw, 50px);
+            margin-bottom: 15px;
+        }
+
+        .notification-title {
+            font-size: clamp(14px, 3.5vw, 16px);
+            font-weight: 600;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .notification-body {
+            font-size: clamp(13px, 3vw, 14px);
+            opacity: 0.95;
+            line-height: 1.4;
+        }
+
+        /* Activity Details */
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: clamp(12px, 3vw, 15px) 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: clamp(13px, 2.5vw, 14px);
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .detail-value {
+            color: #333;
+            font-weight: 500;
+            text-align: right;
+        }
+
+        .checklist {
+            margin-top: 20px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            padding: clamp(10px, 2.5vw, 12px);
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+            min-height: 44px;
+        }
+
+        .checklist-item input[type="checkbox"]:checked + label {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .checklist-item label {
+            flex: 1;
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: clamp(13px, 2.5vw, 14px);
+        }
+
+        /* Completion Feedback */
+        .success-icon {
+            font-size: clamp(50px, 15vw, 70px);
+            text-align: center;
+            margin-bottom: 20px;
+            animation: bounce 0.6s ease-out;
+        }
+
+        .feedback-title {
+            font-size: clamp(20px, 5vw, 26px);
+            font-weight: 600;
+            color: #333;
+            text-align: center;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        .feedback-message {
+            font-size: clamp(14px, 3vw, 16px);
+            color: #666;
+            text-align: center;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+        .feedback-message {
+            font-size: clamp(14px, 3vw, 16px);
+            color: #666;
+            text-align: center;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .next-activity {
+            background: #f0f7ff;
+            border-left: 4px solid #667eea;
+            padding: clamp(12px, 3vw, 15px);
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .next-label {
+            font-size: clamp(11px, 2vw, 12px);
+            color: #999;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .next-content {
+            font-size: clamp(14px, 3.5vw, 16px);
+            font-weight: 600;
+            color: #667eea;
+            line-height: 1.3;
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: clamp(11px, 3vw, 13px) clamp(15px, 4vw, 20px);
+            border: none;
+            border-radius: 8px;
+            font-size: clamp(13px, 2.5vw, 14px);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover:not(:active) {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            flex: 1;
+        }
+
+        .btn-secondary:hover:not(:active) {
+            background: #e0e0e0;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: clamp(8px, 2vw, 10px);
+            margin-top: auto;
+            flex-wrap: wrap;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: clamp(20px, 5vw, 40px);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .empty-icon {
+            font-size: clamp(30px, 10vw, 50px);
+            margin-bottom: 15px;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+            }
+
+            .container {
+                border-radius: 0;
+                max-height: 100vh;
+            }
+
+            .screen {
+                padding: 12px 15px;
+            }
+        }
+
+        @media (min-width: 768px) and (orientation: landscape) {
+            .container {
+                max-height: 95vh;
+            }
+
+            .screen {
+                overflow-y: auto;
+            }
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-pending {
+            background: #ffc107;
+        }
+
+        .status-completed {
+            background: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header" id="header">
+            Today's Schedule
+            <button class="back-btn" onclick="goBack()" style="display:none;" id="backBtn">← Back</button>
+        </div>
+
+        <!-- Screen 1: Home / Today View -->
+        <div class="screen active" id="screen1">
+            <h2 style="color: #333; margin-bottom: clamp(8px, 2vw, 10px); font-size: clamp(20px, 5vw, 24px);">Today (Tuesday)</h2>
+            <p style="color: #999; margin-bottom: 20px; font-size: clamp(13px, 2.5vw, 14px);">2 activities planned</p>
+            
+            <div class="activity-card" onclick="viewActivityDetails('Math Tuition', '4:30 PM', 'Center A')">
+                <div class="activity-time">⏰ 4:30 PM</div>
+                <div class="activity-name">Math Tuition</div>
+                <div class="activity-details">📍 Center A</div>
+            </div>
+
+            <div class="activity-card" onclick="viewActivityDetails('Football', '6:00 PM', 'School Ground', true)">
+                <div class="activity-time">⚽ 6:00 PM</div>
+                <div class="activity-name">Football Practice</div>
+                <div class="activity-details">🧢 Bring kit</div>
+            </div>
+
+            <button class="add-btn" onclick="goToScreen('screen2')">+ Add Activity</button>
+        </div>
+
+        <!-- Screen 2: Add Activity -->
+        <div class="screen" id="screen2">
+            <h2 style="color: #333; margin-bottom: 20px; font-size: clamp(20px, 5vw, 24px);">Add Activity</h2>
+            
+            <div class="form-group">
+                <label for="activityName">Activity Name</label>
+                <input type="text" id="activityName" placeholder="e.g., Swimming, Piano Class">
+            </div>
+
+            <div class="form-group">
+                <label>Type</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="tuition" name="type" value="tuition" checked>
+                        <label for="tuition">📚 Tuition</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="sport" name="type" value="sport">
+                        <label for="sport">⚽ Sport</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="other" name="type" value="other">
+                        <label for="other">📌 Other</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="day">Day</label>
+                <select id="day">
+                    <option>Monday</option>
+                    <option selected>Tuesday</option>
+                    <option>Wednesday</option>
+                    <option>Thursday</option>
+                    <option>Friday</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="time">Time</label>
+                <input type="time" id="time" value="16:30">
+            </div>
+
+            <div class="form-group">
+                <label>Repeat</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="weekly" name="repeat" value="weekly" checked>
+                        <label for="weekly">📅 Weekly</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="once" name="repeat" value="once">
+                        <label for="once">🔔 Once</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Responsibility</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="me" name="responsibility" value="me" checked>
+                        <label for="me">Me</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="parent" name="responsibility" value="parent">
+                        <label for="parent">Parent</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-group" style="flex: 1; flex-direction: column; gap: clamp(8px, 2vw, 10px);">
+                <button class="btn btn-primary" onclick="goToScreen('screen3')">Save Activity</button>
+                <button class="btn btn-secondary" onclick="goBack()">Cancel</button>
+            </div>
+        </div>
+
+        <!-- Screen 3: Weekly Schedule View -->
+        <div class="screen" id="screen3">
+            <h2 style="color: #333; margin-bottom: 20px; font-size: clamp(20px, 5vw, 24px);">Weekly Schedule</h2>
+            
+            <div class="week-grid">
+                <div class="day-tab active" onclick="selectWeekDay(this, 'Monday')">Mon</div>
+                <div class="day-tab" onclick="selectWeekDay(this, 'Tuesday')">Tue</div>
+                <div class="day-tab" onclick="selectWeekDay(this, 'Wednesday')">Wed</div>
+                <div class="day-tab" onclick="selectWeekDay(this, 'Thursday')">Thu</div>
+                <div class="day-tab" onclick="selectWeekDay(this, 'Friday')">Fri</div>
+            </div>
+
+            <div class="day-activities" id="weekActivities">
+                <div class="activity-card">
+                    <div class="activity-time">📚 4:30 PM</div>
+                    <div class="activity-name">Math Tuition</div>
+                    <div class="activity-details">📍 Center A</div>
+                </div>
+                <div class="activity-card">
+                    <div class="activity-time">📚 5:30 PM</div>
+                    <div class="activity-name">English Class</div>
+                    <div class="activity-details">📍 Center B</div>
+                </div>
+                <div class="activity-card">
+                    <div class="activity-time">⚽ 7:00 PM</div>
+                    <div class="activity-name">Basketball</div>
+                    <div class="activity-details">🏀 School Gym</div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="goBack()">Back to Today</button>
+        </div>
+
+        <!-- Screen 4: Reminder Notification -->
+        <div class="screen" id="screen4">
+            <div class="notification">
+                <div class="notification-icon">🔔</div>
+                <div class="notification-title">Football Practice in 30 Minutes!</div>
+                <div class="notification-body">Don't forget your kit ⚽</div>
+            </div>
+
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; margin-top: 30px;">
+                <div style="background: #f8f9fa; padding: clamp(15px, 3vw, 20px); border-radius: 12px; margin-bottom: 15px;">
+                    <h3 style="color: #333; margin-bottom: 10px; font-size: clamp(14px, 3vw, 16px);">Quick Tips:</h3>
+                    <ul style="margin-left: 20px; color: #666; font-size: clamp(13px, 2.5vw, 14px); line-height: 1.8;">
+                        <li>📍 Location: School Ground</li>
+                        <li>🧢 Things to bring: Sports kit</li>
+                        <li>⏱️ Duration: 1 hour</li>
+                    </ul>
+                </div>
+                <button class="btn btn-primary" onclick="goToScreen('screen5')">Got it! See Details</button>
+            </div>
+        </div>
+
+        <!-- Screen 5: Activity Details & Completion -->
+        <div class="screen" id="screen5">
+            <h2 style="color: #333; margin-bottom: 20px; font-size: clamp(20px, 5vw, 24px);">Football Practice</h2>
+            
+            <div class="detail-row">
+                <span class="detail-label">⏰ Time</span>
+                <span class="detail-value">6:00 – 7:00 PM</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">📅 Day</span>
+                <span class="detail-value">Tuesday</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">📍 Location</span>
+                <span class="detail-value">School Ground</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">👤 Responsibility</span>
+                <span class="detail-value"><span class="status-indicator status-pending"></span>Me</span>
+            </div>
+
+            <div class="checklist">
+                <h3 style="color: #333; font-size: 16px; margin-bottom: 15px;">Pre-Activity Checklist</h3>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check1" checked>
+                    <label for="check1">✓ Sports Shoes</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check2" checked>
+                    <label for="check2">✓ Water Bottle</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check3">
+                    <label for="check3">✓ Jersey</label>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="goToScreen('screen6')">Mark as Done ✔</button>
+        </div>
+
+        <!-- Screen 6: Completion Feedback -->
+        <div class="screen" id="screen6">
+            <div class="success-icon">✅</div>
+            <h2 class="feedback-title">Well Done!</h2>
+            <p class="feedback-message">You completed today's Football Practice</p>
+            
+            <div style="background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%); padding: clamp(15px, 3vw, 20px); border-radius: 12px; margin-top: 20px;">
+                <div class="next-label">📅 Next Activity</div>
+                <div class="next-content">Math Tuition</div>
+                <div style="font-size: clamp(12px, 2.5vw, 14px); color: #999; margin-top: 5px;">Wednesday • 5:00 PM</div>
+            </div>
+
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; margin-top: 30px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 2vw, 10px);">
+                    <button class="btn btn-secondary" onclick="goToScreen('screen1')">Back Home</button>
+                    <button class="btn btn-primary" onclick="goToScreen('screen3')">View Schedule</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function goToScreen(screenId) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // Show target screen
+            document.getElementById(screenId).classList.add('active');
+            
+            // Update header and back button
+            const backBtn = document.getElementById('backBtn');
+            if (screenId === 'screen1') {
+                document.getElementById('header').textContent = "Today's Schedule";
+                backBtn.style.display = 'none';
+            } else {
+                backBtn.style.display = 'block';
+            }
+            
+            // Update header based on screen
+            const headers = {
+                'screen2': 'Add Activity',
+                'screen3': 'Weekly Schedule',
+                'screen4': 'Reminder',
+                'screen5': 'Activity Details',
+                'screen6': 'Well Done!'
+            };
+            
+            if (headers[screenId]) {
+                document.getElementById('header').textContent = headers[screenId];
+            }
+        }
+
+        function goBack() {
+            const activeScreen = document.querySelector('.screen.active').id;
+            if (activeScreen === 'screen1') return;
+            
+            const flowMap = {
+                'screen2': 'screen1',
+                'screen3': 'screen1',
+                'screen4': 'screen1',
+                'screen5': 'screen4',
+                'screen6': 'screen1'
+            };
+            
+            goToScreen(flowMap[activeScreen] || 'screen1');
+        }
+
+        function viewActivityDetails(name, time, location, hasChecklist = false) {
+            // Update screen 5 with selected activity
+            const title = document.querySelector('#screen5 h2');
+            title.textContent = name;
+            
+            goToScreen('screen5');
+        }
+
+        function selectWeekDay(element, day) {
+            // Remove active class from all tabs
+            document.querySelectorAll('.day-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Add active class to clicked tab
+            element.classList.add('active');
+            
+            // Update activities based on day
+            const activities = {
+                'Monday': `
+                    <div class="activity-card">
+                        <div class="activity-time">📚 4:30 PM</div>
+                        <div class="activity-name">Math Tuition</div>
+                        <div class="activity-details">📍 Center A</div>
+                    </div>
+                    <div class="activity-card">
+                        <div class="activity-time">🎯 5:30 PM</div>
+                        <div class="activity-name">Chess Club</div>
+                        <div class="activity-details">📍 School</div>
+                    </div>
+                `,
+                'Tuesday': `
+                    <div class="activity-card">
+                        <div class="activity-time">📚 4:30 PM</div>
+                        <div class="activity-name">Math Tuition</div>
+                        <div class="activity-details">📍 Center A</div>
+                    </div>
+                    <div class="activity-card">
+                        <div class="activity-time">📚 5:30 PM</div>
+                        <div class="activity-name">English Class</div>
+                        <div class="activity-details">📍 Center B</div>
+                    </div>
+                    <div class="activity-card">
+                        <div class="activity-time">⚽ 7:00 PM</div>
+                        <div class="activity-name">Basketball</div>
+                        <div class="activity-details">🏀 School Gym</div>
+                    </div>
+                `,
+                'Wednesday': `
+                    <div class="activity-card">
+                        <div class="activity-time">🔬 5:00 PM</div>
+                        <div class="activity-name">Science Tuition</div>
+                        <div class="activity-details">📍 Center C</div>
+                    </div>
+                `,
+                'Thursday': `
+                    <div class="activity-card">
+                        <div class="activity-time">🎨 4:00 PM</div>
+                        <div class="activity-name">Art Class</div>
+                        <div class="activity-details">📍 School Art Room</div>
+                    </div>
+                    <div class="activity-card">
+                        <div class="activity-time">🏊 6:30 PM</div>
+                        <div class="activity-name">Swimming</div>
+                        <div class="activity-details">🏊 Community Pool</div>
+                    </div>
+                `,
+                'Friday': `
+                    <div class="activity-card">
+                        <div class="activity-time">📚 4:30 PM</div>
+                        <div class="activity-name">Math Tuition</div>
+                        <div class="activity-details">📍 Center A</div>
+                    </div>
+                    <div class="activity-card">
+                        <div class="activity-time">🎮 7:00 PM</div>
+                        <div class="activity-name">Coding Club</div>
+                        <div class="activity-details">💻 School Lab</div>
+                    </div>
+                `
+            };
+            
+            document.getElementById('weekActivities').innerHTML = activities[day] || '';
+        }
+
+        // Initialize - show screen 1
+        window.addEventListener('load', () => {
+            goToScreen('screen1');
+        });
+    </script>
+</body>
+</html>
