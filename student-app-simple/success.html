@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity Completed!</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Well Done! 🎉</h1>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <!-- Success Icon -->
+            <div class="success-icon">✅</div>
+
+            <!-- Message -->
+            <div>
+                <h2 class="success-title">Completed!</h2>
+                <p class="success-message" id="completionMessage">You completed today's activity</p>
+
+                <!-- Next Activity -->
+                <div style="background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%); padding: 20px; border-radius: 12px; margin-top: 30px;">
+                    <div class="next-label">📅 Next Activity</div>
+                    <div class="next-content" id="nextActivity">No more activities today!</div>
+                    <div style="font-size: 12px; color: #999; margin-top: 5px;" id="nextActivityTime"></div>
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 40px;">
+                <a href="index.html" class="btn btn-secondary btn-block">🏠 Home</a>
+                <a href="weekly-view.html" class="btn btn-primary btn-block">📅 Schedule</a>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { State, Services, getQueryParam } from './js/app.js';
+
+        const activityId = parseInt(getQueryParam('id'));
+        const activity = State.getActivityById(activityId);
+
+        if (activity) {
+            // Update message
+            document.getElementById('completionMessage').textContent = `You completed "${activity.name}"`;
+
+            // Find next activity
+            function findNextActivity() {
+                const today = new Date();
+                const todayActivities = State.getTodayActivities()
+                    .filter(a => a.id !== activityId && !a.completed);
+
+                if (todayActivities.length > 0) {
+                    const next = todayActivities[0];
+                    const time = Services.formatTime(next.time);
+                    document.getElementById('nextActivity').textContent = next.name;
+                    document.getElementById('nextActivityTime').textContent = `${next.day} • ${time}`;
+                } else {
+                    document.getElementById('nextActivity').textContent = 'No more activities today!';
+                    document.getElementById('nextActivityTime').textContent = '🎊 Great job!';
+                }
+            }
+
+            findNextActivity();
+        }
+    </script>
+</body>
+</html>

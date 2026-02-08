@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driving - In Progress</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div>🚗 Driving In Progress</div>
+            <div class="header-subtitle" id="currentDate">Loading...</div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <h2 class="page-title" id="taskName">Loading...</h2>
+            <p class="page-subtitle">You're on the way!</p>
+
+            <!-- Status Info -->
+            <div class="info-box" style="background: linear-gradient(135deg, #e3f2fd 0%, #f3f7ff 100%); border-left-color: #2196f3;">
+                <div class="info-label">📍 Current Status</div>
+                <div class="info-content" style="color: #2196f3;">En Route</div>
+            </div>
+
+            <!-- Driving Details -->
+            <div id="drivingDetails">
+                <!-- Details will be inserted here -->
+            </div>
+
+            <!-- Time Remaining -->
+            <div style="background: linear-gradient(135deg, #fff3e0 0%, #ffe8cc 100%); border-left: 4px solid #ff9800; padding: 15px 20px; border-radius: 8px; margin-top: 20px;">
+                <div style="font-size: 12px; color: #666; margin-bottom: 8px;">⏱️ Time Remaining</div>
+                <div style="font-size: 18px; font-weight: 600; color: #ff9800;" id="timeRemaining">
+                    Calculating...
+                </div>
+            </div>
+
+            <!-- Quick Tips During Drive -->
+            <div style="background: #f8f9fa; border-left: 4px solid #667eea; padding: 15px 20px; border-radius: 8px; margin-top: 20px;">
+                <div style="font-size: 12px; color: #666; margin-bottom: 8px; text-transform: uppercase; font-weight: 600;">🎯 During Drive</div>
+                <ul style="margin: 0; padding-left: 20px; color: #333; font-size: 13px; line-height: 1.8;">
+                    <li>Keep phone on silent but available</li>
+                    <li>Watch for traffic updates</li>
+                    <li>Plan for early arrival</li>
+                    <li>Keep contact number handy</li>
+                </ul>
+            </div>
+
+            <!-- Action Button -->
+            <button class="btn btn-primary" onclick="markArrived()">
+                ✓ I've Arrived
+            </button>
+
+            <!-- Back Button -->
+            <a href="task-details.html" class="btn btn-secondary" style="text-decoration: none; margin-top: 10px; display: block;">
+                Back
+            </a>
+        </div>
+    </div>
+
+    <script type="module">
+        import State from './js/state.js';
+        import Services from './js/services.js';
+        import { initApp, getQueryParam } from './js/app.js';
+
+        let currentTask = null;
+
+        function displayDrivingStatus() {
+            State.init();
+            const taskId = getQueryParam('id');
+            currentTask = State.getTaskById(taskId);
+
+            if (!currentTask) {
+                document.getElementById('drivingDetails').innerHTML = '<p>Task not found</p>';
+                return;
+            }
+
+            document.getElementById('taskName').textContent = currentTask.name;
+
+            // Display driving details
+            const drivingDetails = document.getElementById('drivingDetails');
+            drivingDetails.innerHTML = `
+                <div class="detail-row">
+                    <span class="detail-label">🎯 Destination</span>
+                    <span class="detail-value">${currentTask.location}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">⏰ Activity Time</span>
+                    <span class="detail-value">${Services.formatTime(currentTask.studentScheduledTime)}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">👤 Child</span>
+                    <span class="detail-value">${State.parent.childName}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">📱 Contact</span>
+                    <span class="detail-value">${State.parent.phone}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">🚗 Your Departure</span>
+                    <span class="detail-value">${Services.formatTime(currentTask.parentTaskTime)}</span>
+                </div>
+            `;
+
+            // Calculate time remaining
+            updateTimeRemaining();
+            setInterval(updateTimeRemaining, 60000); // Update every minute
+        }
+
+        function updateTimeRemaining() {
+            if (currentTask && currentTask.studentScheduledTime) {
+                const timeUntil = Services.getTimeUntil(currentTask.studentScheduledTime);
+                document.getElementById('timeRemaining').textContent = timeUntil + ' until activity starts';
+            }
+        }
+
+        window.markArrived = function() {
+            State.updateTask(currentTask.id, { status: 'in-progress' });
+            window.location.href = 'completion.html?id=' + currentTask.id;
+        };
+
+        window.addEventListener('load', () => {
+            initApp();
+            displayDrivingStatus();
+        });
+    </script>
+</body>
+</html>

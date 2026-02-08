@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity Details</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <a href="index.html" class="back-btn">← Back</a>
+            <h1 id="activityTitle">Activity Details</h1>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Activity Details -->
+            <div id="activityDetails" style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                <!-- Details will be inserted here -->
+            </div>
+
+            <!-- Checklist -->
+            <div id="checklistSection" style="display: none;">
+                <div class="checklist">
+                    <h3>Pre-Activity Checklist</h3>
+                    <div id="checklistItems">
+                        <!-- Checklist items will be inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mark as Done Button -->
+            <button class="btn btn-primary btn-block" onclick="markAsDone()">Mark as Done ✔️</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { State, Services, getQueryParam } from './js/app.js';
+
+        const activityId = parseInt(getQueryParam('id'));
+        const activity = State.getActivityById(activityId);
+
+        if (!activity) {
+            document.querySelector('.main-content').innerHTML = '<p style="color: #999; text-align: center; margin-top: 50px;">Activity not found</p>';
+        } else {
+            // Display activity details
+            function displayActivityDetails() {
+                const title = document.getElementById('activityTitle');
+                const detailsDiv = document.getElementById('activityDetails');
+                const checklistSection = document.getElementById('checklistSection');
+
+                title.textContent = activity.name;
+
+                const formattedTime = Services.formatTime(activity.time);
+                const formattedEndTime = Services.formatTime(activity.endTime);
+
+                detailsDiv.innerHTML = `
+                    <div class="detail-row">
+                        <span class="detail-label">⏰ Time</span>
+                        <span class="detail-value">${formattedTime} – ${formattedEndTime}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">📅 Day</span>
+                        <span class="detail-value">${activity.day}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">📍 Location</span>
+                        <span class="detail-value">${activity.location || 'N/A'}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">👤 Responsibility</span>
+                        <span class="detail-value">${activity.responsibility === 'me' ? '👤 Me' : '👨‍👩‍👧 Parent'}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">🔄 Repeat</span>
+                        <span class="detail-value">${activity.repeat === 'weekly' ? '📅 Weekly' : '🔔 Once'}</span>
+                    </div>
+                `;
+
+                // Show checklist if it has items
+                if (activity.checklist && activity.checklist.length > 0) {
+                    checklistSection.style.display = 'block';
+                    displayChecklist();
+                }
+            }
+
+            // Display checklist items
+            function displayChecklist() {
+                const checklistItems = document.getElementById('checklistItems');
+                checklistItems.innerHTML = activity.checklist.map(item => {
+                    return `
+                        <div class="checklist-item">
+                            <input type="checkbox" id="item-${item.id}" ${item.completed ? 'checked' : ''} 
+                                   onchange="toggleChecklistItem(${item.id})">
+                            <label for="item-${item.id}">${item.item}</label>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Toggle checklist item
+            window.toggleChecklistItem = function(itemId) {
+                const item = activity.checklist.find(i => i.id === itemId);
+                if (item) {
+                    item.completed = !item.completed;
+                    State.save();
+                }
+            };
+
+            // Mark activity as done
+            window.markAsDone = function() {
+                State.completeActivity(activity.id);
+                window.location.href = 'success.html?id=' + activity.id;
+            };
+
+            // Initialize
+            displayActivityDetails();
+        }
+    </script>
+</body>
+</html>

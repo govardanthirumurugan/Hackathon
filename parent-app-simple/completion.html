@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Completed</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div>Task Completed ✅</div>
+            <div class="header-subtitle" id="currentDate">Loading...</div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="success-icon">✅</div>
+            <h2 class="success-title">Great Job! 🎉</h2>
+            <p class="success-message" id="completionMessage">
+                Task completed successfully
+            </p>
+
+            <!-- Task Summary -->
+            <div id="taskSummary">
+                <!-- Summary will be inserted here -->
+            </div>
+
+            <!-- Next Steps -->
+            <div class="info-box">
+                <div class="info-label">📋 Next Task</div>
+                <div class="info-content" id="nextTask">
+                    No upcoming tasks
+                </div>
+            </div>
+
+            <!-- Confirmation -->
+            <div style="background: #e8f5e9; border-left: 4px solid #28a745; padding: 15px 20px; border-radius: 8px; margin-top: 20px;">
+                <div style="font-size: 12px; color: #2e7d32; font-weight: 600;">✓ Task saved to your history</div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="btn-group">
+                <a href="index.html" class="btn btn-secondary" style="text-decoration: none;">Home</a>
+                <a href="parent-tasks.html" class="btn btn-secondary" style="text-decoration: none;">All Tasks</a>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import State from './js/state.js';
+        import { initApp, getQueryParam } from './js/app.js';
+
+        function displayCompletion() {
+            State.init();
+            const taskId = getQueryParam('id');
+            const task = State.getTaskById(taskId);
+
+            if (!task) {
+                document.getElementById('taskSummary').innerHTML = '<p>Task not found</p>';
+                return;
+            }
+
+            // Mark as completed
+            State.completeTask(taskId);
+
+            // Update message
+            document.getElementById('completionMessage').textContent = 
+                `${task.name} completed successfully!`;
+
+            // Display task summary
+            const summary = document.getElementById('taskSummary');
+            summary.innerHTML = `
+                <div class="detail-row">
+                    <span class="detail-label">📋 Task</span>
+                    <span class="detail-value">${task.name}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">✓ Status</span>
+                    <span class="status-badge status-completed">Completed</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">⏰ Time Spent</span>
+                    <span class="detail-value">~1 hour</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">👤 Related To</span>
+                    <span class="detail-value">${task.relatedActivity}</span>
+                </div>
+            `;
+
+            // Find next pending task
+            const pendingTasks = State.tasks.filter(t => t.status === 'pending');
+            if (pendingTasks.length > 0) {
+                const nextTask = pendingTasks[0];
+                document.getElementById('nextTask').textContent = nextTask.name;
+                document.getElementById('nextTask').style.cursor = 'pointer';
+                document.getElementById('nextTask').onclick = () => {
+                    window.location.href = 'task-details.html?id=' + nextTask.id;
+                };
+            }
+        }
+
+        window.addEventListener('load', () => {
+            initApp();
+            displayCompletion();
+        });
+    </script>
+</body>
+</html>

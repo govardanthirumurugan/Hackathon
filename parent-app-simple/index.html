@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parent Dashboard - Home</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div>Parent Dashboard</div>
+            <div class="header-subtitle" id="currentDate">Loading...</div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <h2 class="page-title">Hey, <span id="parentName">Parent</span>! 👋</h2>
+            <p class="page-subtitle">Let's stay on top of your tasks</p>
+
+            <!-- Today's Parent Tasks -->
+            <div class="section">
+                <div class="section-title">
+                    Your Tasks Today
+                    <span class="counter-badge" id="todayCount">0</span>
+                </div>
+                <div id="todayTasksList">
+                    <!-- Tasks will be inserted here by JavaScript -->
+                </div>
+                <div id="noTasksToday" style="display: none; text-align: center; padding: 40px 0; color: #999;">
+                    <p style="font-size: 18px; margin-bottom: 10px;">✅ All tasks complete!</p>
+                    <p style="font-size: 14px;">No tasks scheduled for today.</p>
+                </div>
+            </div>
+
+            <!-- Upcoming Important Tasks -->
+            <div class="section">
+                <div class="section-title">
+                    Upcoming Tasks
+                    <span class="counter-badge" id="upcomingCount">0</span>
+                </div>
+                <div id="upcomingTasksList">
+                    <!-- Upcoming tasks will be inserted here -->
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 25px;">
+                <a href="parent-tasks.html" class="btn btn-secondary" style="text-decoration: none;">📋 All Tasks</a>
+                <a href="task-details.html?id=1" class="btn btn-secondary" style="text-decoration: none;">🚗 Quick Start</a>
+            </div>
+
+            <button class="btn btn-primary" onclick="location.href='parent-tasks.html'">
+                Manage All Tasks
+            </button>
+        </div>
+    </div>
+
+    <script type="module">
+        import State from './js/state.js';
+        import Services from './js/services.js';
+        import { initApp, renderTaskCard } from './js/app.js';
+
+        // Display today's tasks
+        function displayTodayTasks() {
+            State.init();
+            const todayTasks = State.getTodayTasks();
+            const tasksList = document.getElementById('todayTasksList');
+            const noTasksDiv = document.getElementById('noTasksToday');
+            
+            if (todayTasks.length === 0) {
+                tasksList.innerHTML = '';
+                noTasksDiv.style.display = 'block';
+                document.getElementById('todayCount').textContent = '0';
+            } else {
+                noTasksDiv.style.display = 'none';
+                tasksList.innerHTML = todayTasks
+                    .map(task => `
+                        <a href="task-details.html?id=${task.id}" style="text-decoration: none; color: inherit;">
+                            ${renderTaskCard(task)}
+                        </a>
+                    `)
+                    .join('');
+                document.getElementById('todayCount').textContent = todayTasks.length;
+            }
+        }
+
+        // Display upcoming important tasks
+        function displayUpcomingTasks() {
+            const upcomingTasks = State.tasks.filter(task => !task.completed).slice(0, 3);
+            const upcomingList = document.getElementById('upcomingTasksList');
+            
+            upcomingList.innerHTML = upcomingTasks
+                .map(task => `
+                    <a href="task-details.html?id=${task.id}" style="text-decoration: none; color: inherit;">
+                        ${renderTaskCard(task)}
+                    </a>
+                `)
+                .join('');
+            
+            document.getElementById('upcomingCount').textContent = upcomingTasks.length;
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            initApp();
+            displayTodayTasks();
+            displayUpcomingTasks();
+        });
+    </script>
+</body>
+</html>

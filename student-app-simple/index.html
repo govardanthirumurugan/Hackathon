@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Schedule - Home</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Today's Schedule</h1>
+            <div class="header-subtitle" id="currentDate">Loading...</div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <h2 class="page-title">Hey, <span id="studentName">Student</span>! 👋</h2>
+            <p class="page-subtitle" id="activityCount">Loading activities...</p>
+
+            <!-- Activities List -->
+            <div id="activitiesList">
+                <!-- Activities will be inserted here by JavaScript -->
+            </div>
+
+            <!-- No Activities Message -->
+            <div id="noActivities" style="display: none; text-align: center; padding: 40px 0; color: #999;">
+                <p style="font-size: 18px; margin-bottom: 10px;">📭 No activities today</p>
+                <p style="font-size: 14px;">Tap the button below to add one!</p>
+            </div>
+
+            <!-- Add Activity Button -->
+            <a href="add-activity.html" class="btn btn-primary btn-block" style="margin-top: 30px;">
+                + Add Activity
+            </a>
+
+            <!-- Quick Links -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px;">
+                <a href="weekly-view.html" class="btn btn-secondary btn-block">📅 Weekly View</a>
+                <a href="#" class="btn btn-secondary btn-block" onclick="showProfile(); return false;">👤 Profile</a>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { State, Services, renderActivityCard, initApp } from './js/app.js';
+
+        // Display today's activities
+        function displayTodayActivities() {
+            const todayActivities = State.getTodayActivities();
+            const activitiesList = document.getElementById('activitiesList');
+            const noActivities = document.getElementById('noActivities');
+            const activityCount = document.getElementById('activityCount');
+
+            if (todayActivities.length === 0) {
+                activitiesList.style.display = 'none';
+                noActivities.style.display = 'block';
+                activityCount.textContent = 'No activities scheduled';
+            } else {
+                activitiesList.style.display = 'block';
+                noActivities.style.display = 'none';
+                activityCount.textContent = `${todayActivities.length} activity(ies) planned`;
+
+                // Render each activity
+                activitiesList.innerHTML = todayActivities.map(activity => {
+                    return `
+                        <a href="activity-details.html?id=${activity.id}" style="text-decoration: none; color: inherit;">
+                            ${renderActivityCard(activity)}
+                        </a>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Show profile (simple alert for now)
+        window.showProfile = function() {
+            alert(`Student Profile\n\nName: ${State.student.name}\nGrade: ${State.student.grade}`);
+        };
+
+        // Initialize page
+        displayTodayActivities();
+    </script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Details</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div>Task Details</div>
+            <div class="header-subtitle" id="currentDate">Loading...</div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <h2 class="page-title" id="taskName">Loading...</h2>
+            <p class="page-subtitle" id="taskType">Loading...</p>
+
+            <!-- Task Info -->
+            <div id="taskInfo">
+                <!-- Task details will be inserted here -->
+            </div>
+
+            <!-- Checklist -->
+            <div class="checklist">
+                <h3 class="checklist-title">Preparation Checklist</h3>
+                <div id="checklistItems">
+                    <!-- Checklist items will be inserted here -->
+                </div>
+            </div>
+
+            <!-- Info Box -->
+            <div class="info-box">
+                <div class="info-label">💡 Pro Tip</div>
+                <div class="info-content" id="proTip">
+                    Complete all checklist items before starting
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="btn-group">
+                <a href="parent-tasks.html" class="btn btn-secondary" style="text-decoration: none;">Cancel</a>
+                <button class="btn btn-primary" onclick="startExecution()">Start Now ✓</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import State from './js/state.js';
+        import Services from './js/services.js';
+        import { initApp, getQueryParam } from './js/app.js';
+
+        let currentTask = null;
+
+        function displayTaskDetails() {
+            State.init();
+            const taskId = getQueryParam('id');
+            currentTask = State.getTaskById(taskId);
+
+            if (!currentTask) {
+                document.getElementById('taskInfo').innerHTML = '<p>Task not found</p>';
+                return;
+            }
+
+            // Update title
+            document.getElementById('taskName').textContent = currentTask.name;
+            document.getElementById('taskType').textContent = 
+                `${Services.getTaskIcon(currentTask.type)} ${currentTask.type.charAt(0).toUpperCase() + currentTask.type.slice(1)}`;
+
+            // Display task details
+            const taskInfo = document.getElementById('taskInfo');
+            taskInfo.innerHTML = `
+                <div class="detail-row">
+                    <span class="detail-label">📅 Day</span>
+                    <span class="detail-value">${currentTask.day}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">⏰ Your Time</span>
+                    <span class="detail-value">${currentTask.parentTaskTime ? Services.formatTime(currentTask.parentTaskTime) : 'No specific time'}</span>
+                </div>
+                ${currentTask.studentScheduledTime ? `
+                    <div class="detail-row">
+                        <span class="detail-label">👤 Student's Activity</span>
+                        <span class="detail-value">${currentTask.relatedActivity} at ${Services.formatTime(currentTask.studentScheduledTime)}</span>
+                    </div>
+                ` : ''}
+                <div class="detail-row">
+                    <span class="detail-label">📍 Location</span>
+                    <span class="detail-value">${currentTask.location}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">📝 Description</span>
+                    <span class="detail-value">${currentTask.description}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Status</span>
+                    <span class="status-badge status-${currentTask.status}">
+                        ${currentTask.status.charAt(0).toUpperCase() + currentTask.status.slice(1)}
+                    </span>
+                </div>
+            `;
+
+            // Display checklist
+            const checklistItems = document.getElementById('checklistItems');
+            checklistItems.innerHTML = currentTask.checklist
+                .map(item => `
+                    <div class="checklist-item">
+                        <input 
+                            type="checkbox" 
+                            id="item-${item.id}"
+                            ${item.completed ? 'checked' : ''}
+                            onchange="toggleItem(${currentTask.id}, ${item.id})"
+                        >
+                        <label for="item-${item.id}">${item.item}</label>
+                    </div>
+                `)
+                .join('');
+
+            // Update pro tip based on task type
+            const tips = {
+                'driving': 'Check fuel 30 minutes before departure',
+                'preparation': 'Plan ahead to avoid last-minute rush',
+                'pickup': 'Call your child when you are 5 minutes away'
+            };
+            document.getElementById('proTip').textContent = tips[currentTask.type] || 'Complete all checklist items before starting';
+        }
+
+        window.toggleItem = function(taskId, itemId) {
+            State.toggleChecklistItem(taskId, itemId);
+        };
+
+        window.startExecution = function() {
+            if (currentTask.type === 'driving' || currentTask.type === 'pickup') {
+                window.location.href = 'driving.html?id=' + currentTask.id;
+            } else {
+                window.location.href = 'completion.html?id=' + currentTask.id;
+            }
+        };
+
+        window.addEventListener('load', () => {
+            initApp();
+            displayTaskDetails();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Activity</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <a href="index.html" class="back-btn">← Back</a>
+            <h1>Add Activity</h1>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <form id="addActivityForm">
+                <!-- Activity Name -->
+                <div class="form-group">
+                    <label for="activityName">Activity Name *</label>
+                    <input type="text" id="activityName" placeholder="e.g., Swimming, Piano Class" required>
+                </div>
+
+                <!-- Type -->
+                <div class="form-group">
+                    <label>Type *</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="tuition" name="type" value="tuition" checked>
+                            <label for="tuition">📚 Tuition</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="sports" name="type" value="sports">
+                            <label for="sports">⚽ Sports</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="other" name="type" value="other">
+                            <label for="other">📌 Other</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Day -->
+                <div class="form-group">
+                    <label for="day">Day *</label>
+                    <select id="day" required>
+                        <option value="Monday">Monday</option>
+                        <option value="Tuesday">Tuesday</option>
+                        <option value="Wednesday">Wednesday</option>
+                        <option value="Thursday">Thursday</option>
+                        <option value="Friday">Friday</option>
+                        <option value="Saturday">Saturday</option>
+                        <option value="Sunday">Sunday</option>
+                    </select>
+                </div>
+
+                <!-- Time -->
+                <div class="form-group">
+                    <label for="time">Time *</label>
+                    <input type="time" id="time" value="16:30" required>
+                </div>
+
+                <!-- End Time -->
+                <div class="form-group">
+                    <label for="endTime">End Time *</label>
+                    <input type="time" id="endTime" value="17:30" required>
+                </div>
+
+                <!-- Location -->
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" placeholder="e.g., School, Sports Complex">
+                </div>
+
+                <!-- Repeat -->
+                <div class="form-group">
+                    <label>Repeat *</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="weekly" name="repeat" value="weekly" checked>
+                            <label for="weekly">📅 Weekly</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="once" name="repeat" value="once">
+                            <label for="once">🔔 Once</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Responsibility -->
+                <div class="form-group">
+                    <label>My Responsibility *</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="me" name="responsibility" value="me" checked>
+                            <label for="me">Me</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="parent" name="responsibility" value="parent">
+                            <label for="parent">Parent</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary btn-block">Save Activity</button>
+                    <a href="index.html" class="btn btn-secondary btn-block">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { State } from './js/app.js';
+
+        const form = document.getElementById('addActivityForm');
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // Get form values
+            const daySelect = document.getElementById('day');
+            const dayOfWeekMap = {
+                'Sunday': 0,
+                'Monday': 1,
+                'Tuesday': 2,
+                'Wednesday': 3,
+                'Thursday': 4,
+                'Friday': 5,
+                'Saturday': 6
+            };
+
+            const activity = {
+                name: document.getElementById('activityName').value,
+                type: document.querySelector('input[name="type"]:checked').value,
+                day: daySelect.value,
+                dayOfWeek: dayOfWeekMap[daySelect.value],
+                time: document.getElementById('time').value,
+                endTime: document.getElementById('endTime').value,
+                location: document.getElementById('location').value,
+                repeat: document.querySelector('input[name="repeat"]:checked').value,
+                responsibility: document.querySelector('input[name="responsibility"]:checked').value
+            };
+
+            // Add to state
+            State.addActivity(activity);
+
+            // Show success and redirect
+            alert('Activity added successfully! ✅');
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>

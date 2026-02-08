@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Parent Tasks</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div>All Parent Tasks</div>
+            <div class="header-subtitle" id="currentDate">Loading...</div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <h2 class="page-title">Your Responsibilities 📋</h2>
+            <p class="page-subtitle" id="taskCount">Loading tasks...</p>
+
+            <!-- Filter Tabs -->
+            <div style="display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 10px;">
+                <button class="btn btn-secondary" onclick="filterTasks('all')" style="white-space: nowrap;">
+                    All (<span id="allCount">0</span>)
+                </button>
+                <button class="btn btn-secondary" onclick="filterTasks('driving')" style="white-space: nowrap;">
+                    🚗 Driving (<span id="drivingCount">0</span>)
+                </button>
+                <button class="btn btn-secondary" onclick="filterTasks('preparation')" style="white-space: nowrap;">
+                    📦 Prep (<span id="prepCount">0</span>)
+                </button>
+            </div>
+
+            <!-- Tasks List -->
+            <div id="tasksList">
+                <!-- Tasks will be inserted here -->
+            </div>
+
+            <!-- No Tasks Message -->
+            <div id="noTasks" style="display: none; text-align: center; padding: 40px 0; color: #999;">
+                <p style="font-size: 18px; margin-bottom: 10px;">📭 No tasks</p>
+                <p style="font-size: 14px;">Check back later for new tasks!</p>
+            </div>
+
+            <!-- Back Button -->
+            <a href="index.html" class="btn btn-primary" style="text-decoration: none;">
+                ← Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <script type="module">
+        import State from './js/state.js';
+        import { initApp, renderTaskCard } from './js/app.js';
+
+        let currentFilter = 'all';
+
+        function displayTasks(filter = 'all') {
+            State.init();
+            let tasks = State.tasks;
+
+            if (filter !== 'all') {
+                tasks = tasks.filter(task => task.type === filter);
+            }
+
+            const tasksList = document.getElementById('tasksList');
+            const noTasks = document.getElementById('noTasks');
+
+            if (tasks.length === 0) {
+                tasksList.innerHTML = '';
+                noTasks.style.display = 'block';
+            } else {
+                noTasks.style.display = 'none';
+                tasksList.innerHTML = tasks
+                    .map(task => `
+                        <a href="task-details.html?id=${task.id}" style="text-decoration: none; color: inherit;">
+                            ${renderTaskCard(task)}
+                        </a>
+                    `)
+                    .join('');
+            }
+
+            // Update counts
+            document.getElementById('allCount').textContent = State.tasks.length;
+            document.getElementById('drivingCount').textContent = State.getTasksByType('driving').length;
+            document.getElementById('prepCount').textContent = State.getTasksByType('preparation').length;
+        }
+
+        window.filterTasks = function(filter) {
+            currentFilter = filter;
+            displayTasks(filter);
+        };
+
+        window.addEventListener('load', () => {
+            initApp();
+            displayTasks();
+        });
+    </script>
+</body>
+</html>
